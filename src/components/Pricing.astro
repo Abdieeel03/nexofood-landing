@@ -11,7 +11,6 @@ interface Plan {
   period?: string;
   monthlyNote: string;
   annualNote: string;
-  description: string;
   featured?: boolean;
   buttonText: string;
   buttonHref: string;
@@ -22,66 +21,50 @@ const PLANS: Plan[] = [
   {
     id: 'starter',
     name: 'Starter',
-    monthlyPrice: '0',
-    annualPrice: '0',
+    monthlyPrice: '35',
+    annualPrice: '28',
     isNumeric: true,
     period: '/mes',
-    monthlyNote: 'Gratis para siempre · Solo tarifa Mercado Pago (3.49%)',
-    annualNote: 'Gratis para siempre · Solo tarifa Mercado Pago (3.49%)',
-    description:
-      'Para emprendedores gastronómicos que dan sus primeros pasos online.',
-    buttonText: 'Comenzar Gratis',
+    monthlyNote: '7 días de prueba gratis · Solo tarifa Mercado Pago (3.49%)',
+    annualNote: '7 días de prueba gratis · Ahorras S/ 84 al año en plan anual',
+    buttonText: 'Probar 7 Días Gratis',
     buttonHref: 'https://nexofood-app.com/register',
     features: [
-      '1 local gastronómico',
-      'Tienda online web y móvil',
-      'Catálogo y menú ilimitado con fotos',
-      'Soporte por email y comunidad',
+      'Capacidad para crear hasta 20 productos',
+      'Acceso completo a todas las herramientas de la plataforma',
     ],
   },
   {
     id: 'pro',
-    name: 'Profesional',
-    monthlyPrice: '80',
-    annualPrice: '64',
+    name: 'Pro',
+    monthlyPrice: '70',
+    annualPrice: '56',
     isNumeric: true,
     period: '/mes',
     monthlyNote: 'Facturado mes a mes sin ataduras',
-    annualNote: 'Ahorras S/ 192 al año en plan anual',
-    description:
-      'Para restaurantes en crecimiento que necesitan control total de cocina y logística.',
+    annualNote: 'Ahorras S/ 168 al año en plan anual',
     featured: true,
-    buttonText: 'Probar 14 Días Gratis',
+    buttonText: 'Elegir Plan Pro',
     buttonHref: 'https://nexofood-app.com/register',
     features: [
-      'Todo lo de Starter, más:',
-      'KDS: Pantalla de comandas en cocina',
-      'Pasarela de pagos en línea integrada',
-      'Gestión de repartidores y tracking en vivo',
-      'Soporte prioritario 24/7',
+      'Capacidad para crear hasta 60 productos',
+      'Acceso completo a todas las herramientas de la plataforma',
     ],
   },
   {
-    id: 'enterprise',
-    name: 'Enterprise',
-    monthlyPrice: 'Custom',
-    annualPrice: 'Custom',
-    isNumeric: false,
-    period: '',
-    monthlyNote: 'Acuerdo corporativo multi-sucursal',
-    annualNote: 'Acuerdo corporativo multi-sucursal',
-    description:
-      'Para cadenas, franquicias y dark kitchens con alta demanda operativa.',
-    buttonText: 'Contactar a Ventas',
-    buttonHref: '/#comienza-gratis',
+    id: 'business',
+    name: 'Business',
+    monthlyPrice: '120',
+    annualPrice: '96',
+    isNumeric: true,
+    period: '/mes',
+    monthlyNote: 'Facturado mes a mes sin ataduras',
+    annualNote: 'Ahorras S/ 288 al año en plan anual',
+    buttonText: 'Elegir Plan Business',
+    buttonHref: 'https://nexofood-app.com/register',
     features: [
-      'Locales y marcas ilimitadas',
-      'Integración POS con ERPs y hardware propio',
-      'Bot de Telegram para alertas y gestión (próximamente)',
-      'Facturación electrónica masiva automática',
-      'Despliegue y capacitación in situ',
-      'Account manager y arquitecto dedicado',
-      'SLA 99.99% garantizado por contrato',
+      'Capacidad para crear hasta 250 productos',
+      'Acceso completo a todas las herramientas de la plataforma',
     ],
   },
 ];
@@ -96,8 +79,8 @@ const FAQS = [
     a: 'No. Nexofood funciona en cualquier tablet Android, iPad, monitor táctil o PC que ya tengas en el restaurante, y es compatible con impresoras térmicas estándar de 58mm y 80mm por red local o USB.',
   },
   {
-    q: '¿Cuánto tiempo toma migrar mi carta y conectar Rappi o PedidosYa?',
-    a: 'Menos de 15 minutos. Nuestro equipo importa tu menú actual con fotos y modificadores sin costo adicional, y autorizas la integración oficial con las plataformas de delivery en tres clics.',
+    q: '¿Cuánto tiempo toma configurar mi tienda online y subir mi carta?',
+    a: 'En minutos. Desde tu panel puedes registrar tus categorías, platos, fotos, modificadores y precios directamente para comenzar a recibir pedidos en tu tienda propia sin depender de terceros.',
   },
 ];
 ---
@@ -170,14 +153,6 @@ const FAQS = [
                 </span>
               )}
             </div>
-
-            <p
-              class={`text-sm leading-relaxed lg:min-h-[2.75rem] ${
-                plan.featured ? 'text-[#c7dcd0]' : 'text-on-surface-variant'
-              }`}
-            >
-              {plan.description}
-            </p>
 
             {/* Price Display with GSAP-synchronized Digit Reel */}
             <div class="pt-2">
@@ -336,11 +311,19 @@ const FAQS = [
         reel.setAttribute('aria-label', `S/ ${targetStr}`);
         const cols = reel.querySelectorAll<HTMLElement>('.eloq-reel-col');
         const digits = targetStr.split('');
+        const offset = Math.max(0, cols.length - digits.length);
 
         cols.forEach((col, i) => {
           const strip = col.querySelector<HTMLElement>('.eloq-reel-strip');
-          const digitVal = parseInt(digits[i] || '0', 10);
           if (!strip) return;
+
+          if (i < offset) {
+            col.style.display = 'none';
+            return;
+          }
+
+          col.style.display = '';
+          const digitVal = parseInt(digits[i - offset] || '0', 10);
 
           if (!animate || reduceMotion) {
             gsap.set(strip, { y: 0, yPercent: -(digitVal * 10) });
@@ -349,7 +332,7 @@ const FAQS = [
               y: 0,
               yPercent: -(digitVal * 10),
               duration: 0.75,
-              delay: i * 0.06,
+              delay: (i - offset) * 0.06,
               ease: 'power3.out',
             });
           }
